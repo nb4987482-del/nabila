@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <title>Petak Umpet Online 2D</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- LAYAR UTAMA (BUAT / GABUNG ROOM) -->
+  <section id="screen-home" class="screen active">
+    <div class="card home-card">
+      <div class="brand">
+        <span class="brand-badge">MULTIPEMAIN ONLINE</span>
+        <h1>Petak Umpet 2D</h1>
+        <p class="subtitle">
+          Satu menjadi <strong>Pencari</strong>, lainnya menjadi <strong>Penyembunyi</strong>.
+          Main bareng di laptop maupun HP!
+        </p>
+      </div>
+
+      <div class="form-group">
+        <label for="input-name">Nama Pemain</label>
+        <input
+          id="input-name"
+          type="text"
+          maxlength="16"
+          placeholder="Masukkan namamu..."
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="actions-split">
+        <div class="create-row">
+          <button id="btn-create" class="btn btn-primary">Buat Room</button>
+          <button id="btn-create-bot" class="btn btn-bot">Main vs Komputer</button>
+        </div>
+
+        <div class="divider"><span>atau gabung room</span></div>
+
+        <div class="join-row">
+          <input
+            id="input-code"
+            type="text"
+            maxlength="4"
+            placeholder="KODE"
+            autocomplete="off"
+          />
+          <button id="btn-join" class="btn btn-secondary">Gabung</button>
+        </div>
+      </div>
+
+      <p id="home-error" class="error-msg" role="alert"></p>
+
+      <div class="rules-box">
+        <h3>Cara Bermain</h3>
+        <ul>
+          <li><strong>Gerak:</strong> Tombol Panah / WASD (Joystick virtual di HP)</li>
+          <li><strong>Aksi (Spasi / Tombol Aksi):</strong> Pencari menangkap; Penyembunyi masuk/keluar tempat sembunyi (lemari, semak, tong)</li>
+          <li><strong>Fase Sembunyi (15d):</strong> Pencari gelap, penyembunyi cari tempat aman</li>
+          <li><strong>Fase Mencari (90d):</strong> Pencari mengejar dengan jarak pandang terbatas</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- LAYAR LOBBY -->
+  <section id="screen-lobby" class="screen">
+    <div class="card lobby-card">
+      <div class="lobby-header">
+        <div>
+          <span class="label-small">KODE ROOM</span>
+          <div class="code-row">
+            <span id="lobby-code" class="room-code">----</span>
+            <button id="btn-copy-code" class="btn btn-ghost btn-sm" title="Salin kode">
+              Salin
+            </button>
+          </div>
+        </div>
+        <div class="player-count-pill">
+          <span id="lobby-count">1</span> / <span id="lobby-max">8</span> Pemain
+        </div>
+      </div>
+
+      <div class="lobby-settings" id="lobby-settings">
+        <div class="setting-row">
+          <span class="setting-label">Lokasi Bermain</span>
+          <div class="map-pills" id="map-options">
+            <button type="button" class="map-pill" data-map="rumah">🏠 Rumah</button>
+            <button type="button" class="map-pill" data-map="sekolah">🏫 Sekolah</button>
+            <button type="button" class="map-pill" data-map="taman">🌳 Taman</button>
+            <button type="button" class="map-pill" data-map="kantor">🏢 Kantor</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <span class="setting-label">Jumlah Pemain</span>
+          <div class="count-pills" id="player-count-options">
+            <button type="button" class="count-pill" data-count="2">2</button>
+            <button type="button" class="count-pill" data-count="3">3</button>
+            <button type="button" class="count-pill" data-count="4">4</button>
+            <button type="button" class="count-pill" data-count="5">5</button>
+            <button type="button" class="count-pill" data-count="6">6</button>
+            <button type="button" class="count-pill" data-count="7">7</button>
+            <button type="button" class="count-pill" data-count="8">8</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <span class="setting-label">Level Kesulitan</span>
+          <div class="diff-pills" id="difficulty-options">
+            <button type="button" class="diff-pill" data-diff="mudah">Mudah</button>
+            <button type="button" class="diff-pill" data-diff="sedang">Sedang</button>
+            <button type="button" class="diff-pill" data-diff="sulit">Sulit</button>
+          </div>
+        </div>
+        <p id="difficulty-desc" class="setting-hint">Sembunyi 15d • Jarak pandang sedang</p>
+
+        <div class="setting-row">
+          <span class="setting-label">Waktu Mencari</span>
+          <div class="time-stepper">
+            <button type="button" id="btn-seek-minus" class="step-btn" title="Kurangi 15 detik">−15d</button>
+            <span id="seek-duration-label" class="step-value">90 detik</span>
+            <button type="button" id="btn-seek-plus" class="step-btn" title="Tambah 15 detik">+15d</button>
+          </div>
+        </div>
+
+        <label class="setting-toggle-row" for="toggle-bots">
+          <span class="setting-label">Lawan Komputer (Bot)</span>
+          <input type="checkbox" id="toggle-bots" class="toggle-input" />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="lobby-players-wrap">
+        <h3>Daftar Pemain</h3>
+        <ul id="lobby-players" class="player-list"></ul>
+      </div>
+
+      <div class="lobby-chat-wrap">
+        <div id="lobby-chat-list" class="chat-list"></div>
+        <div class="chat-input-row">
+          <input id="input-chat" type="text" maxlength="80" placeholder="Kirim pesan singkat..." autocomplete="off" />
+          <button id="btn-send-chat" class="btn btn-secondary btn-sm" type="button">Kirim</button>
+        </div>
+      </div>
+
+      <div class="lobby-footer">
+        <button id="btn-start" class="btn btn-primary btn-lg hidden">
+          Mulai Permainan
+        </button>
+        <p id="lobby-wait-msg" class="wait-msg">
+          Menunggu host memulai permainan...
+        </p>
+        <button id="btn-leave-lobby" class="btn btn-ghost btn-sm">
+          Keluar Room
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LAYAR GAME -->
+  <section id="screen-game" class="screen game-screen">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- HUD ATAS -->
+    <header class="hud-top">
+      <div class="hud-pill role-pill" id="hud-role-pill">
+        <span class="hud-label">PERAN</span>
+        <span class="hud-value" id="hud-role">-</span>
+      </div>
+
+      <div class="hud-pill timer-pill">
+        <span class="hud-label" id="hud-phase">FASE</span>
+        <span class="hud-value" id="hud-timer">00</span>
+      </div>
+
+      <div class="hud-pill hiders-pill">
+        <span class="hud-label">PENYEMBUNYI</span>
+        <span class="hud-value" id="hud-hiders">0/0</span>
+      </div>
+
+      <button id="btn-mute" class="btn-icon" title="Suara On/Off" aria-label="Suara">
+        🔊
+      </button>
+    </header>
+
+    <!-- INDIKATOR PANAS-DINGIN / DETAK JANTUNG KHUSUS PENCARI -->
+    <div id="proximity-pill" class="proximity-pill prox-0 hidden">
+      <span id="proximity-icon">❄️</span>
+      <span id="proximity-text">Dingin — Sepi</span>
+    </div>
+
+    <!-- PETA KECIL (MINIMAP) DI POJOK KANAN ATAS -->
+    <div id="minimap-wrap" class="minimap-wrap">
+      <canvas id="minimap-canvas" width="176" height="121"></canvas>
+      <button id="btn-reset-cam" class="minimap-reset hidden" type="button" title="Kembali ke karakter (C)">
+        🎯 Fokus
+      </button>
+    </div>
+
+    <!-- NOTIFIKASI / FEED EVENT -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- BANNER PENONTON SAAT TERTANGKAP -->
+    <div id="spectator-banner" class="spectator-banner hidden">
+      Kamu tertangkap! Menonton sisa ronde...
+    </div>
+
+    <!-- OVERLAY FASE SEMBUNYI KHUSUS PENCARI -->
+    <div id="seeker-blind-overlay" class="seeker-blind hidden">
+      <div class="blind-content">
+        <span class="blind-tag">KAMU ADALAH PENCARI</span>
+        <h2>Tutup Mata!</h2>
+        <p>Penyembunyi sedang mencari tempat bersembunyi...</p>
+        <div id="blind-countdown" class="blind-countdown">15</div>
+      </div>
+    </div>
+
+    <!-- BAR EMOTE CEPAT -->
+    <div id="emote-bar" class="emote-bar">
+      <button type="button" class="emote-btn" data-emoji="👋" title="Emote 1">👋</button>
+      <button type="button" class="emote-btn" data-emoji="😱" title="Emote 2">😱</button>
+      <button type="button" class="emote-btn" data-emoji="😂" title="Emote 3">😂</button>
+      <button type="button" class="emote-btn" data-emoji="🤫" title="Emote 4">🤫</button>
+    </div>
+
+    <!-- PETUNJUK KONTROL DESKTOP -->
+    <div id="desktop-hints" class="desktop-hints">
+      <span><strong>WASD</strong> Gerak</span>
+      <span>•</span>
+      <span><strong>Spasi</strong> <span id="desktop-action-text">Aksi</span></span>
+      <span>•</span>
+      <span><strong>E</strong> Pintu</span>
+      <span>•</span>
+      <span><strong>F</strong> Umpan (<span id="desktop-decoy-count">2</span>)</span>
+      <span>•</span>
+      <span><strong>1-4</strong> Emote</span>
+    </div>
+
+    <!-- KONTROL SENTUH HP (JOYSTICK + TOMBOL AKSI) -->
+    <div id="mobile-controls" class="mobile-controls">
+      <div id="joystick-zone" class="joystick-zone">
+        <div id="joystick-base" class="joystick-base">
+          <div id="joystick-knob" class="joystick-knob"></div>
+        </div>
+      </div>
+
+      <div class="mobile-action-group">
+        <div class="mobile-sub-actions">
+          <button id="btn-door" class="sub-action-btn" type="button">🚪 Pintu</button>
+          <button id="btn-decoy" class="sub-action-btn" type="button">🔊 Umpan (2)</button>
+        </div>
+        <button id="btn-action" class="action-btn" type="button">
+          <span id="btn-action-label">AKSI</span>
+          <span id="btn-action-sub" class="action-sub"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- LAYAR HASIL RONDE -->
+    <div id="results-overlay" class="results-overlay hidden">
+      <div class="card results-card">
+        <span class="brand-badge" id="results-round-badge">RONDE 1 SELESAI</span>
+        <h2 id="results-title">Pencari Menang!</h2>
+        <p id="results-reason" class="subtitle"></p>
+
+        <div class="scoreboard-wrap">
+          <table class="scoreboard">
+            <thead>
+              <tr>
+                <th>Pemain</th>
+                <th>Peran</th>
+                <th>Status</th>
+                <th>Skor</th>
+              </tr>
+            </thead>
+            <tbody id="scoreboard-body"></tbody>
+          </table>
+        </div>
+
+        <div class="results-footer">
+          <button id="btn-play-again" class="btn btn-primary btn-lg hidden">
+            Main Lagi (Ronde Berikutnya)
+          </button>
+          <p id="results-wait-msg" class="wait-msg">
+            Menunggu host memulai ronde berikutnya...
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
